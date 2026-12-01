@@ -45,7 +45,20 @@ can take the values:desktop, mobile
 default value: desktop`),
       people_also_ask_click_depth: z.number().min(1).max(4).optional()
       .describe(`clicks on the corresponding element
-        specify the click depth on the people_also_ask element to get additional people_also_ask_element items;`)
+        specify the click depth on the people_also_ask element to get additional people_also_ask_element items;`),
+      resolve_poisoned_results: z.boolean().optional().default(true).describe(`resolve poisoned SERP results
+optional field
+applies only to search_engine: google
+set to true to detect and resolve poisoned SERPs;
+restored organic results are marked with the from_web value in the checks array
+default value: true
+Note: if set to true, the cost of the task is increased by the price of one SERP page`),
+      resolve_goto_urls: z.boolean().optional().default(true).describe(`resolve goto redirect URLs
+optional field
+applies only to search_engine: google
+set to true to resolve goto redirect URLs in SERPs
+default value: true
+Note: this parameter adds up to 40 seconds to the turnaround time, with a maximum turnaround time of 260 seconds`)
     };
   }
 
@@ -60,6 +73,8 @@ default value: desktop`),
         max_crawl_pages: params.max_crawl_pages,
         device: params.device,
         people_also_ask_click_depth: params.people_also_ask_click_depth && params.people_also_ask_click_depth > 0 ? params.people_also_ask_click_depth : undefined,
+        resolve_poisoned_results: params.search_engine === 'google' ? params.resolve_poisoned_results : undefined,
+        resolve_goto_urls: params.search_engine === 'google' ? params.resolve_goto_urls : undefined,
       }]);
       return this.validateAndFormatResponse(response);
     } catch (error) {
