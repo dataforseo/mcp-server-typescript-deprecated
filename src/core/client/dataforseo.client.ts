@@ -1,6 +1,7 @@
 import { defaultGlobalToolConfig } from '../config/global.tool.js';
 import { version } from '../utils/version.js';
 import { resolveOutboundUserAgent } from './user-agent.js';
+import { filterForwardableHeaders, getClientHeaders } from './client-headers.js';
 
 export class DataForSEOClient {
   private config: DataForSEOConfig;
@@ -21,6 +22,7 @@ export class DataForSEOClient {
     }
 
     const headers = {
+      ...filterForwardableHeaders(getClientHeaders()),
       'Authorization': this.config.authHeader,
       'Content-Type': 'application/json',
       'User-Agent': resolveOutboundUserAgent(this.productUserAgent)

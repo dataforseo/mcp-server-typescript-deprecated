@@ -6,7 +6,7 @@ import { EnabledModulesSchema } from '../core/config/modules.config.js';
 import { BaseModule, ToolDefinition } from '../core/modules/base.module.js';
 import { ModuleLoaderService } from '../core/utils/module-loader.js';
 import { version, name } from './version.worker.js';
-import { clientUserAgentFromExtra, runWithClientUserAgent } from '../core/client/user-agent.js';
+import { clientHeadersFromExtra, runWithClientHeaders } from '../core/client/client-headers.js';
 
 /**
  * DataForSEO MCP Server for Cloudflare Workers
@@ -69,8 +69,8 @@ export class DataForSEOMcpAgent extends McpAgent {
             inputSchema: schema.shape,
             annotations: typedTool.annotations,
           },
-          (args, extra) => runWithClientUserAgent(
-            clientUserAgentFromExtra(extra),
+          (args, extra) => runWithClientHeaders(
+            clientHeadersFromExtra(extra),
             () => typedTool.handler(args)
           )
         );
