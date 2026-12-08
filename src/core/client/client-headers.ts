@@ -87,5 +87,18 @@ export function filterForwardableHeaders(
     result[name] = value;
   }
 
+  if (process.env.DEBUG === "true") {
+    const forwarded = Object.keys(result);
+    const dropped = Object.keys(headers).filter(
+      (name) => !name.startsWith(FORWARDABLE_HEADER_PREFIX)
+    );
+    console.error(
+      `[client-headers] forwarding ${forwarded.length} header(s)${forwarded.length > 0 ? `: ${forwarded.join(", ")}` : ""}` +
+        (dropped.length > 0
+          ? `; dropped ${dropped.length} non-x-*: [${dropped.join(", ")}]`
+          : "")
+    );
+  }
+
   return result;
 }
