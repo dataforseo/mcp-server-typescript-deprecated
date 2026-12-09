@@ -5,7 +5,8 @@ export const GlobalToolConfigSchema = z.object({
   simpleFilter: z.boolean().default(false),
   fullResponse: z.boolean().default(false),
   debug: z.boolean().default(false),
-  authServer: z.string().default('https://data.dataforseo.com')
+  authServer: z.string().default('https://data.dataforseo.com'),
+  publicBaseUrl: z.string().default('https://mcp.dataforseo.com')
 });
 
 export type GlobalToolConfig = z.infer<typeof GlobalToolConfigSchema>;
@@ -16,11 +17,13 @@ export function parseGlobalToolConfig(): GlobalToolConfig {
   const debugEnv = process.env.DEBUG as string;
   const simpleFilterEnv = process.env.DATAFORSEO_SIMPLE_FILTER as string;
   const authServer = process.env.AUTH_SERVER_URL ?? 'https://data.dataforseo.com'
+  const publicBaseUrl = process.env.PUBLIC_BASE_URL ?? 'https://mcp.dataforseo.com'
   const config = {
     fullResponse: fullResponseEnv === 'true',
     debug: debugEnv === 'true',
     simpleFilter: simpleFilterEnv === 'true',
-    authServer: authServer
+    authServer: authServer,
+    publicBaseUrl: publicBaseUrl.replace(/\/+$/, '')
   };
   
   return GlobalToolConfigSchema.parse(config);

@@ -71,7 +71,7 @@ const app = express();
 const trustProxy = process.env.TRUST_PROXY
 if (trustProxy == "true") {
   // Behind a reverse proxy / ingress that terminates TLS: trust X-Forwarded-*
-  // so req.protocol reflects https and OAuth metadata URLs are correct.
+  // so req.protocol reflects https. OAuth metadata URLs are pinned to
   if (defaultGlobalToolConfig.debug) {
     console.log(`'trust proxy' enabled`)
   }
@@ -85,7 +85,7 @@ app.use(express.json());
 // endpoint below) and forwarded directly to DataForSEO without exchange.
 const authMiddleware = (req: Request, res: Response, next: NextFunction) => {
 
-  const resourceMetadataUrl = `${req.protocol}://${req.get('host')}/.well-known/oauth-protected-resource${req.path}`;
+  const resourceMetadataUrl = `${defaultGlobalToolConfig.publicBaseUrl}/.well-known/oauth-protected-resource${req.path}`;
   const authHeader = req.headers.authorization;
 
     if (authHeader?.startsWith('Basic ')) {
@@ -207,8 +207,8 @@ if (!process.env.DATAFORSEO_USERNAME && !process.env.DATAFORSEO_PASSWORD) {
   // at https://host/.well-known/oauth-protected-resource/mcp. Serve both the
   // root and the path-scoped variants; the returned `resource` MUST be the
   // canonical URI the client actually connects to (incl. the endpoint path).
-  const protectedResourceHandler = (resourcePath: string) => (req: Request, res: Response) => {
-    const base = `${req.protocol}://${req.get('host')}`;
+  const protectedResourceHandler = (resourcePath: string) => (_req: Request, res: Response) => {
+    const base = defaultGlobalToolConfig.publicBaseUrl;
     const resource = resourcePath
       ? `${base}/${resourcePath}`
       : base;
@@ -250,7 +250,7 @@ app.get('/sse', authMiddleware, async (req: Request, res: Response) => {
 
   if (!req.authHeader) {
     console.error('No DataForSEO credentials provided');
-    const resourceMetadataUrl = `${req.protocol}://${req.get('host')}/.well-known/oauth-protected-resource${req.path}`;
+    const resourceMetadataUrl = `${defaultGlobalToolConfig.publicBaseUrl}/.well-known/oauth-protected-resource${req.path}`;
     res.setHeader(
       'WWW-Authenticate',
       `Bearer error="invalid_token", error_description="access token expired", resource_metadata="${resourceMetadataUrl}"`
@@ -298,7 +298,7 @@ app.get('/sse', authMiddleware, async (req: Request, res: Response) => {
 
 app.post("/messages", authMiddleware, async (req: Request, res: Response) => {
   const sessionId = req.query.sessionId as string;
-  const resourceMetadataUrl = `${req.protocol}://${req.get('host')}/.well-known/oauth-protected-resource${req.path}`;
+  const resourceMetadataUrl = `${defaultGlobalToolConfig.publicBaseUrl}/.well-known/oauth-protected-resource${req.path}`;
 
   if (!req.authHeader) {
     res.setHeader(
