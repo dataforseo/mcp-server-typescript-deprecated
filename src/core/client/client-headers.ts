@@ -88,14 +88,25 @@ export function filterForwardableHeaders(
   }
 
   if (process.env.DEBUG === "true") {
-    const forwarded = Object.keys(result);
-    const dropped = Object.keys(headers).filter(
-      (name) => !name.startsWith(FORWARDABLE_HEADER_PREFIX)
+    const formatHeaders = (entries: [string, string][]): string =>
+      entries.map(([name, value]) => `${name}=${value}`).join(", ");
+    const forwarded = Object.entries(result);
+    const dropped = Object.entries(headers).filter(
+      ([name]) => !name.startsWith(FORWARDABLE_HEADER_PREFIX)
     );
     console.error(
-      `[client-headers] forwarding ${forwarded.length} header(s)${forwarded.length > 0 ? `: ${forwarded.join(", ")}` : ""}` +
+      `[client-headers] received ${Object.keys(headers).length} header(s)` +
+        (Object.keys(headers).length > 0
+          ? `: [${formatHeaders(Object.entries(headers))}]`
+          : "")
+    );
+    console.error(
+      `[client-headers] forwarding ${forwarded.length} header(s)` +
+        (forwarded.length > 0
+          ? `: [${formatHeaders(forwarded)}]`
+          : "") +
         (dropped.length > 0
-          ? `; dropped ${dropped.length} non-x-*: [${dropped.join(", ")}]`
+          ? `; dropped ${dropped.length} non-x-*: [${formatHeaders(dropped)}]`
           : "")
     );
   }
